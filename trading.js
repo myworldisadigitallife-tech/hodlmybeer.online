@@ -135,7 +135,8 @@
     let csrfToken = "";
 
     function apiPath(path) {
-        const base = window.TRADING_API_BASE || "/trading/api/";
+        const apiOrigin = window.TRADING_API_ORIGIN || "https://paratara.com";
+        const base = window.TRADING_API_BASE || apiOrigin + "/trading/api/";
         const prefix = base.endsWith("/") ? base : base + "/";
         return prefix + String(path).replace(/^\/?api\//, "");
     }
@@ -148,7 +149,7 @@
         if (csrfToken) return csrfToken;
 
         const response = await fetch(apiPath("api/csrf/"), {
-            credentials: window.TRADING_CREDENTIALS || "same-origin",
+            credentials: window.TRADING_CREDENTIALS || "include",
             headers: { "X-Requested-With": "XMLHttpRequest" },
         });
         const payload = await response.json();
@@ -164,7 +165,7 @@
         const init = {
             method: opts.method || "GET",
             headers: { "X-Requested-With": "XMLHttpRequest" },
-            credentials: window.TRADING_CREDENTIALS || "same-origin",
+            credentials: window.TRADING_CREDENTIALS || "include",
         };
         if (opts.method && opts.method !== "GET") {
             init.headers["X-CSRFToken"] = await csrf();
@@ -182,7 +183,7 @@
         }
         if (response.status === 403 && payload.login_url) {
             const loginUrl = new URL(
-                window.TRADING_LOGIN_URL || "/trading/login/", window.location.origin);
+                window.TRADING_LOGIN_URL || "./login.html", window.location.href);
             loginUrl.searchParams.set(
                 "next", window.location.pathname + window.location.search + window.location.hash);
             window.location.assign(loginUrl.toString());

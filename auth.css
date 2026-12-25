@@ -197,6 +197,111 @@ a { color: inherit; }
 .readout-row .readout-accent { color: var(--auth-amber) !important; }
 .desk-card-note { margin-top: 16px !important; font-size: 11px !important; }
 
+.contact-section {
+    display: grid;
+    grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr);
+    gap: clamp(32px, 7vw, 88px);
+    padding: clamp(36px, 6vw, 68px) 0;
+    border-top: 1px solid rgba(138,152,145,.18);
+}
+.contact-intro { max-width: 330px; }
+.contact-intro h2 {
+    margin: 12px 0;
+    font: 600 clamp(34px, 4vw, 48px)/.98 "Barlow Condensed", sans-serif;
+}
+.contact-intro > p {
+    color: var(--auth-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.contact-intro .contact-privacy {
+    margin-top: 24px;
+    padding-left: 12px;
+    border-left: 2px solid var(--auth-amber);
+    color: var(--auth-dim);
+    font-size: 12px;
+}
+.contact-form {
+    display: grid;
+    gap: 20px;
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid var(--auth-line);
+    background: rgba(16,21,19,.78);
+}
+.contact-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.contact-field { display: grid; gap: 7px; }
+.contact-field-wide { grid-column: 1 / -1; }
+.contact-field label {
+    color: var(--auth-muted);
+    font: 500 10px "IBM Plex Mono", monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.contact-field label span {
+    color: var(--auth-dim);
+    text-transform: none;
+}
+.contact-field input,
+.contact-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 1px solid var(--auth-line);
+    border-radius: 0;
+    outline: none;
+    background: var(--auth-panel-raised);
+    color: var(--auth-text);
+    font: 14px "Barlow", sans-serif;
+}
+.contact-field textarea {
+    min-height: 130px;
+    resize: vertical;
+    line-height: 1.5;
+}
+.contact-field input:focus,
+.contact-field textarea:focus {
+    border-color: var(--auth-amber);
+    box-shadow: 0 0 0 1px var(--auth-amber);
+}
+.contact-verification {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 4px;
+}
+.contact-verification > div:first-child { flex: 1; }
+.contact-verification p {
+    margin: 8px 0 0;
+    color: var(--auth-text);
+    font: 500 13px "IBM Plex Mono", monospace;
+}
+.contact-verification .contact-field { width: min(190px, 42%); }
+.contact-actions { display: grid; gap: 8px; }
+.contact-actions .auth-submit { width: fit-content; min-width: 170px; padding: 0 20px; }
+.contact-status {
+    min-height: 18px;
+    margin: 0;
+    color: var(--auth-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.contact-status[data-state="error"] { color: var(--auth-red); }
+.contact-status[data-state="success"] { color: var(--auth-green); }
+.contact-status[data-state="warning"] { color: var(--auth-amber); }
+.contact-honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
 .auth-main {
     flex: 1;
     display: grid;
@@ -273,6 +378,16 @@ a { color: inherit; }
     .landing-main { grid-template-columns: 1fr; gap: 36px; padding: 56px 0; }
     .hero-copy h1 { font-size: clamp(54px, 17vw, 78px); }
     .desk-card { max-width: 520px; }
+    .contact-section { grid-template-columns: 1fr; gap: 26px; }
+    .contact-intro { max-width: 520px; }
+}
+
+@media (max-width: 520px) {
+    .contact-fields { grid-template-columns: 1fr; }
+    .contact-field-wide { grid-column: auto; }
+    .contact-verification { align-items: stretch; flex-direction: column; }
+    .contact-verification .contact-field { width: 100%; }
+    .site-footer { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

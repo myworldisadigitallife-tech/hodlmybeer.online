@@ -1,13 +1,15 @@
 const tradingUiBase = new URL("./", window.location.href).pathname;
-window.TRADING_API_BASE = "/trading/api/";
+window.TRADING_API_ORIGIN = "https://paratara.com";
+const tradingApiOrigin = window.TRADING_API_ORIGIN.replace(/\/+$/, "");
+window.TRADING_API_BASE = tradingApiOrigin + "/trading/api/";
 window.TRADING_LANDING_URL = tradingUiBase + "index.html";
 window.TRADING_LOGIN_URL = tradingUiBase + "login.html";
 window.TRADING_REGISTER_URL = tradingUiBase + "register.html";
-window.TRADING_LOGIN_ENDPOINT = "/trading/login/";
-window.TRADING_REGISTER_ENDPOINT = "/trading/register/";
-window.TRADING_DASHBOARD_URL = "/trading/dashboard/";
-window.TRADING_ADMIN_USERS_URL = "/trading/admin/users/";
-window.TRADING_CREDENTIALS =
-    new URL(window.TRADING_API_BASE, window.location.href).origin === window.location.origin
-        ? "same-origin"
-        : "include";
+window.TRADING_LOGIN_ENDPOINT = tradingApiOrigin + "/trading/login/";
+window.TRADING_REGISTER_ENDPOINT = tradingApiOrigin + "/trading/register/";
+window.TRADING_DASHBOARD_URL = tradingApiOrigin + "/trading/dashboard/";
+window.TRADING_ADMIN_USERS_URL = tradingApiOrigin + "/trading/admin/users/";
+window.TRADING_CREDENTIALS = "include";
+window.CONTACT_CHALLENGE_ENDPOINT = tradingApiOrigin + "/contact/challenge/";
+window.CONTACT_SUBMIT_ENDPOINT = tradingApiOrigin + "/contact/website/send/";
+window.CONTACT_CSRF_ENDPOINT = tradingApiOrigin + "/trading/api/csrf/";

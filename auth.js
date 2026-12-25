@@ -13,9 +13,10 @@
     }
 
     async function getCsrfToken() {
-        const base = window.TRADING_API_BASE || "/trading/api/";
+        const apiOrigin = window.TRADING_API_ORIGIN || "https://paratara.com";
+        const base = window.TRADING_API_BASE || apiOrigin + "/trading/api/";
         const response = await fetch(base + "csrf/", {
-            credentials: window.TRADING_CREDENTIALS || "same-origin",
+            credentials: window.TRADING_CREDENTIALS || "include",
             headers: { "X-Requested-With": "XMLHttpRequest" },
         });
         const payload = await response.json();
@@ -34,15 +35,16 @@
             const csrfToken = await getCsrfToken();
             const body = new URLSearchParams(new FormData(form));
             const query = new URLSearchParams(window.location.search);
+            const apiOrigin = window.TRADING_API_ORIGIN || "https://paratara.com";
             body.set("next", query.get("next") || window.TRADING_DASHBOARD_URL ||
-                "/trading/dashboard/");
+                apiOrigin + "/trading/dashboard/");
 
             const endpoint = form.dataset.authForm === "register"
-                ? (window.TRADING_REGISTER_ENDPOINT || "/trading/register/")
-                : (window.TRADING_LOGIN_ENDPOINT || "/trading/login/");
+                ? (window.TRADING_REGISTER_ENDPOINT || apiOrigin + "/trading/register/")
+                : (window.TRADING_LOGIN_ENDPOINT || apiOrigin + "/trading/login/");
             const response = await fetch(endpoint, {
                 method: "POST",
-                credentials: window.TRADING_CREDENTIALS || "same-origin",
+                credentials: window.TRADING_CREDENTIALS || "include",
                 headers: {
                     "Accept": "application/json",
                     "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -61,7 +63,8 @@
                 throw new Error(payload.error || "Authentication failed.");
             }
             window.location.assign(payload.next_url || window.TRADING_DASHBOARD_URL ||
-                "/trading/dashboard/");
+                (window.TRADING_API_ORIGIN || "https://paratara.com") +
+                    "/trading/dashboard/");
         } catch (error) {
             showError(error.message);
             submit.disabled = false;

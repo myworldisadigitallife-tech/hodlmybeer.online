@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#080A09">
+    <title>Sign in · Trading desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="./auth.css?v=20261225b">
+    <script defer src="./config.js?v=20261225b"></script>
+    <script defer src="./auth.js?v=20261225b"></script>
+</head>
+<body>
+<div class="site-shell">
+    <header class="site-header">
+        <a class="site-brand" href="./index.html" aria-label="Trading desk home">
+            <span class="brand-mark" aria-hidden="true">T</span>
+            <span class="brand-copy">
+                <strong>Trading desk</strong>
+                <span>Automated trading / strategy lab</span>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="Account">
+            <a href="./index.html">Home</a>
+            <a class="nav-cta" href="./register.html" data-preserve-next>Create account</a>
+        </nav>
+    </header>
+
+    <main class="auth-main">
+        <section class="auth-card" aria-labelledby="auth-title">
+            <span class="eyebrow">Welcome back</span>
+            <h1 id="auth-title">Sign in to your desk</h1>
+            <p>Sign in to continue to your trading dashboard.</p>
+            <form class="auth-form" data-auth-form="login" action="/trading/login/" method="post">
+                <div class="auth-field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+                </div>
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <p class="auth-message" data-auth-message role="alert" aria-live="polite" hidden></p>
+                <button class="auth-submit" type="submit">Sign in</button>
+            </form>
+            <p class="auth-foot">New here? <a href="./register.html" data-preserve-next>Create an account</a></p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>Automated trading / strategy workspace</span>
+        <a href="./index.html">Back to home</a>
+    </footer>
+</div>
+</body>
+</html>

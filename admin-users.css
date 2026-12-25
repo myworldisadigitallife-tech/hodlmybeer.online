@@ -1,0 +1,123 @@
+.accounts-main {
+    flex: 1;
+    padding: clamp(36px, 7vh, 76px) 0;
+}
+
+.accounts-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 26px;
+}
+
+.accounts-heading h1 {
+    margin: 10px 0 6px;
+    color: var(--auth-text);
+    font: 600 clamp(38px, 6vw, 58px)/.95 "Barlow Condensed", sans-serif;
+}
+
+.accounts-heading p {
+    margin: 0;
+    color: var(--auth-muted);
+    font-size: 13px;
+}
+
+.account-count {
+    padding: 9px 11px;
+    border: 1px solid var(--auth-line);
+    color: var(--auth-amber);
+    font: 500 10px "IBM Plex Mono", monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--auth-line);
+    background: rgba(16,21,19,.94);
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--auth-line);
+    color: var(--auth-dim);
+    font: 500 9px "IBM Plex Mono", monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.admin-table td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(44,54,49,.72);
+    color: var(--auth-text);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover { background: rgba(255,255,255,.018); }
+.admin-table td strong { display: block; font-weight: 600; }
+.admin-table .numeric { text-align: right; }
+.admin-table .cash-value {
+    color: var(--auth-amber);
+    font: 500 12px "IBM Plex Mono", monospace;
+    white-space: nowrap;
+}
+.cell-sub {
+    display: block;
+    margin-top: 4px;
+    color: var(--auth-dim);
+    font-size: 11px;
+}
+.date-value {
+    color: var(--auth-muted) !important;
+    font: 11px "IBM Plex Mono", monospace;
+    white-space: nowrap;
+}
+.account-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--auth-muted);
+    font: 10px "IBM Plex Mono", monospace;
+    text-transform: uppercase;
+}
+.account-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--auth-dim);
+}
+.account-status.is-active { color: var(--auth-green); }
+.account-status.is-active::before { background: var(--auth-green); }
+.holding-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.holding-list span {
+    padding: 5px 7px;
+    border: 1px solid var(--auth-line);
+    color: var(--auth-muted);
+    font: 10px "IBM Plex Mono", monospace;
+    white-space: nowrap;
+}
+.holding-list b { color: var(--auth-text); font-weight: 500; }
+.empty-state { padding: 32px !important; color: var(--auth-muted) !important; text-align: center; }
+.balances-note {
+    margin: 12px 0 0;
+    color: var(--auth-dim);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .accounts-heading { align-items: flex-start; flex-direction: column; }
+    .account-count { align-self: flex-start; }
+}

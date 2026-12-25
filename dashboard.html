@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Automated Trading Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="./trading.css?v=20261225b">
+</head>
+<body>
+
+<header class="spine">
+    <div class="brand">
+        <div>
+            <span class="brand__kicker">Automated trading / strategy lab</span>
+            <h1>Trading Desk</h1>
+        </div>
+    </div>
+
+    <div class="rail" id="rail" aria-hidden="true"></div>
+
+    <div class="spine__meta">
+        <span class="lamp is-off" id="mode-lamp">
+            <span class="lamp__dot"></span><span id="mode-text">TEST</span>
+        </span>
+        <span class="heart is-dead" id="heart">
+            <span class="heart__bar"></span><span id="loop-text">loop offline</span>
+        </span>
+        <span id="engine-name">—</span>
+        <span class="chip chip--test" id="guest-badge" style="display:none">guest · paper only</span>
+        <span class="last-trade" id="last-trade">no trades yet</span>
+        <span class="mono" id="clock">--:--:--</span>
+    </div>
+
+    <div class="spine__actions row">
+        <a class="btn btn--ghost" id="admin-users-link" href="/trading/admin/users/"
+           style="display:none">USER balances</a>
+        <button class="btn btn--amber" id="btn-start" type="button">Start</button>
+        <button class="btn" id="btn-pause" type="button">Pause 1h</button>
+        <button class="btn btn--ghost" id="btn-stop" type="button">Stop</button>
+        <button class="btn" id="btn-check" type="button">Check now</button>
+    </div>
+</header>
+
+<main class="desk">
+
+    <!-- ------------------------------------------------------------- guide -->
+    <section class="card card--full guide" aria-labelledby="guide-title">
+        <div class="card__head">
+            <h2 class="card__title" id="guide-title">Start here</h2>
+            <span class="card__note">runs on the server · safe to close this tab</span>
+        </div>
+        <ol class="steps">
+            <li class="step" id="guide-step-1">
+                <span class="step__num">1</span>
+                <div class="step__body">
+                    <strong>Choose an engine</strong>
+                    <p class="hint">The strategy that decides BUY / SELL / HOLD.</p>
+                    <button class="btn btn--tiny" id="guide-engine-btn" type="button">Choose engine</button>
+                </div>
+                <span class="chip chip--off" id="guide-1-state">not set</span>
+            </li>
+            <li class="step" id="guide-step-2">
+                <span class="step__num">2</span>
+                <div class="step__body">
+                    <strong>Train / improve it</strong>
+                    <p class="hint">Searches better parameters and applies the best one.</p>
+                    <button class="btn btn--tiny" id="guide-train-btn" type="button">Train / improve</button>
+                </div>
+                <span class="chip chip--off" id="guide-2-state">not run</span>
+            </li>
+            <li class="step" id="guide-step-3">
+                <span class="step__num">3</span>
+                <div class="step__body">
+                    <strong>Go live</strong>
+                    <p class="hint">Real orders on the connected exchange account.</p>
+                    <button class="btn btn--tiny btn--amber" id="guide-live-btn" type="button">Go live</button>
+                </div>
+                <span class="chip chip--off" id="guide-3-state">paper</span>
+            </li>
+        </ol>
+        <p class="hint" id="guide-note">
+            Once started, the trader loop lives on the server — closing this page
+            does not stop it. New trades appear at the top of the page and in the
+            order ledger.
+        </p>
+    </section>
+
+    <!-- ---------------------------------------------------------- decision -->
+    <section class="card card--plate" aria-labelledby="decision-title">
+        <div class="card__head">
+            <h2 class="card__title" id="decision-title">Engine verdict</h2>
+            <span class="card__note" id="decision-bar">no bar yet</span>
+        </div>
+
+        <div class="plate">
+            <div class="row">
+                <select id="decision-symbol" aria-label="Symbol to evaluate"
+                        style="max-width:220px"></select>
+                <select id="decision-timeframe" aria-label="Timeframe"
+                        style="max-width:96px"></select>
+                <button class="btn btn--amber" id="btn-preview" type="button">Check now</button>
+            </div>
+
+            <div class="plate__action">
+                <div class="action-lamp" id="decision-lamp" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div>
+                    <div class="action-word is-hold" id="decision-action" role="status"
+                         aria-live="polite">HOLD</div>
+                    <div class="hint">confidence <span id="decision-conf" class="mono">0%</span></div>
+                </div>
+            </div>
+
+            <div class="meter is-hold" id="decision-meter"><span></span></div>
+            <p class="plate__reason" id="decision-reason">no verdict yet — press Check now</p>
+            <div class="spark" id="decision-spark">
+                <div class="spark__tag spark__tag--tl">recent closes</div>
+            </div>
+            <div class="kv" id="decision-kv"></div>
+
+            <div class="plate__foot">
+                <span id="decision-foot">auto-check cadence unknown</span>
+                <span id="decision-cadence"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- controls -->
+    <section class="card card--wide" aria-labelledby="controls-title">
+        <div class="card__head">
+            <h2 class="card__title" id="controls-title">Controls</h2>
+            <span class="card__note" id="auto-text">AUTO-TRADE OFF</span>
+        </div>
+
+        <div class="field">
+            <span class="label">Order mode</span>
+            <div class="segmented" id="mode-segmented" role="group" aria-label="Order mode">
+                <button type="button" data-mode="TEST" class="is-active">Test</button>
+                <button type="button" data-mode="LIVE">Live</button>
+            </div>
+            <p class="hint" id="mode-hint">TEST records orders locally; nothing leaves this server.</p>
+        </div>
+
+        <label class="switch" style="margin-bottom:10px">
+            <input type="checkbox" id="set-auto">
+            <span class="switch__track"></span>
+            <span class="switch__text">Global auto-trade</span>
+        </label>
+        <p class="hint">Global auto-trade is the master switch; a pair must also be set to ON.</p>
+
+        <div class="field">
+            <label for="engine-select">Engine</label>
+            <div class="row" style="align-items:stretch">
+                <select id="engine-select" style="flex:1"></select>
+                <button class="btn btn--tiny btn--ghost" id="btn-reset-engine"
+                        type="button" title="Restore this engine's factory parameters">
+                    Defaults
+                </button>
+            </div>
+            <p class="hint" id="engine-blurb"></p>
+        </div>
+
+        <div id="engine-params" class="params-scroll"></div>
+
+        <div class="grid-2">
+            <div class="field">
+                <label for="set-amount">Amount / trade (PHP)</label>
+                <input type="number" id="set-amount" min="0" step="50" inputmode="decimal">
+            </div>
+            <div class="field">
+                <label for="set-max-order">Max order (PHP)</label>
+                <input type="number" id="set-max-order" min="0" step="50" inputmode="decimal">
+            </div>
+            <div class="field">
+                <label for="set-max-orders">Max orders / day</label>
+                <input type="number" id="set-max-orders" min="0" step="1">
+            </div>
+            <div class="field">
+                <label for="set-default-timeframe">Default timeframe</label>
+                <select id="set-default-timeframe"></select>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="set-default-symbol">Default symbol</label>
+            <input type="text" id="set-default-symbol" placeholder="BTCPHP">
+        </div>
+
+        <label class="switch" style="margin-bottom:10px">
+            <input type="checkbox" id="set-dry-run">
+            <span class="switch__track"></span>
+            <span class="switch__text">LIVE dry-run first</span>
+        </label>
+
+        <div class="row">
+            <button class="btn btn--amber" id="btn-save-settings" type="button">Save</button>
+            <button class="btn btn--ghost" id="btn-disarm" type="button">Turn off all pairs</button>
+        </div>
+        <p class="hint" style="margin-top:8px">
+            Loop ticks every <span id="tick-seconds">60</span>s ·
+            <span id="paused-note">not paused</span>
+        </p>
+    </section>
+
+    <!-- --------------------------------------------------------- loop state -->
+    <section class="card card--third" aria-labelledby="loop-title">
+        <div class="card__head">
+            <h2 class="card__title" id="loop-title">Loop</h2>
+            <span class="card__note" id="loop-state">—</span>
+        </div>
+        <div class="kv">
+            <div class="kv__row"><span class="kv__k">Process</span><span class="kv__v" id="loop-pid">—</span></div>
+            <div class="kv__row"><span class="kv__k">Host</span><span class="kv__v" id="loop-host">—</span></div>
+            <div class="kv__row"><span class="kv__k">Last tick</span><span class="kv__v" id="loop-last">never</span></div>
+            <div class="kv__row"><span class="kv__k">Pair auto-trade</span><span class="kv__v" id="loop-armed">—</span></div>
+            <div class="kv__row"><span class="kv__k">Orders today</span><span class="kv__v" id="loop-orders">—</span></div>
+            <div class="kv__row"><span class="kv__k">Note</span><span class="kv__v" id="loop-note">—</span></div>
+        </div>
+        <p class="hint" id="loop-error" style="margin-top:10px">no errors reported</p>
+        <p class="hint" style="margin-top:6px">
+            <b>Start</b> only turns auto-trade on — it does not launch a process.
+            The loop itself is a supervised server process
+            (<span class="mono">manage.py run_trader</span>); without that
+            heartbeat the desk shows “auto-trade on · loop not running”.
+            “Stop” pauses trading (<span class="mono">paused_until</span>)
+            instead of stopping the server process.
+        </p>
+    </section>
+
+    <!-- ------------------------------------------------------ manual trade -->
+    <section class="card card--half" aria-labelledby="manual-title">
+        <div class="card__head">
+            <h2 class="card__title" id="manual-title">Manual order</h2>
+            <span class="card__note">MARKET · uses the same broker as the bot</span>
+        </div>
+        <div class="grid-2">
+            <div class="field">
+                <label for="manual-symbol">Symbol</label>
+                <select id="manual-symbol"></select>
+            </div>
+            <div class="field">
+                <label for="manual-amount">Amount (PHP)</label>
+                <input type="number" id="manual-amount" min="0" step="50" inputmode="decimal">
+            </div>
+        </div>
+        <div class="row" style="margin-top:4px">
+            <button class="btn btn--buy" id="btn-manual-buy" type="button">Buy</button>
+            <button class="btn btn--sell" id="btn-manual-sell" type="button">Sell</button>
+        </div>
+        <p class="hint" id="manual-live-note" style="margin-top:10px;color:var(--hold)"></p>
+        <p class="hint" style="margin-top:10px">
+            A LIVE order asks you to type <span class="mono">LIVE</span> before it is sent.
+            Sells are sized from what is actually held and rounded down to the pair's lot step.
+        </p>
+    </section>
+
+    <!-- ----------------------------------------------------------- account -->
+    <section class="card card--full" aria-labelledby="account-title">
+        <div class="card__head">
+            <h2 class="card__title" id="account-title">USER wallet</h2>
+        </div>
+        <div class="row" id="wallet-tools" style="margin-bottom:10px;align-items:center">
+            <span class="chip chip--test" id="wallet-source">USER wallet</span>
+            <input type="number" id="wallet-topup-amount" min="1" step="100"
+                   value="1000" inputmode="decimal" aria-label="Paper wallet top-up amount (PHP)"
+                   style="max-width:140px">
+            <button class="btn btn--tiny btn--amber" id="btn-wallet-topup" type="button">
+                Add paper PHP
+            </button>
+            <span class="mini-note" id="wallet-note"></span>
+        </div>
+        <p class="hint" style="margin-top:-4px">
+            Top-ups add simulated PHP; they are not verified deposits and do not fund LIVE orders.
+            Manual TEST orders debit or credit gross trade amounts with no simulated fee (estimated
+            P/L may include estimated fees). The USER wallet is separate from the connected exchange account.
+        </p>
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Asset</th><th class="num">Free</th><th class="num">Locked</th><th class="num">PHP</th></tr></thead>
+                <tbody id="balances-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ----------------------------------------------------------- symbols -->
+    <section class="card card--full" aria-labelledby="symbols-title">
+        <div class="card__head">
+            <h2 class="card__title" id="symbols-title">Traded pairs</h2>
+            <span class="card__note">pairs set to ON are eligible when global auto-trade is on</span>
+        </div>
+        <div class="scroll scroll--tall" style="margin-bottom:12px">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pair auto-trade</th><th>Pair</th><th>TF</th><th>Engine</th><th>Mode</th>
+                        <th class="num">PHP</th><th>Last</th><th>Why</th><th>Checked</th><th></th>
+                    </tr>
+                </thead>
+                <tbody id="symbols-body"></tbody>
+            </table>
+        </div>
+
+        <div class="grid-3">
+            <div class="field">
+                <label for="sym-symbol">Pair</label>
+                <input type="text" id="sym-symbol" list="pair-list" placeholder="BTCPHP" autocomplete="off">
+                <datalist id="pair-list"></datalist>
+            </div>
+            <div class="field">
+                <label for="sym-timeframe">Timeframe</label>
+                <select id="sym-timeframe"></select>
+            </div>
+            <div class="field">
+                <label for="sym-engine">Engine</label>
+                <select id="sym-engine"></select>
+            </div>
+            <div class="field">
+                <label for="sym-amount">Amount / trade (PHP)</label>
+                <input type="number" id="sym-amount" min="0" step="50" inputmode="decimal">
+            </div>
+            <div class="field">
+                <label for="sym-cooldown">Cooldown (bars)</label>
+                <input type="number" id="sym-cooldown" min="0" step="1" value="1">
+            </div>
+            <div class="field">
+                <label for="sym-mode">Mode</label>
+                <select id="sym-mode">
+                    <option value="TEST">TEST</option>
+                    <option value="LIVE">LIVE</option>
+                </select>
+            </div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+            <label class="switch">
+                <input type="checkbox" id="sym-oneonly" checked>
+                <span class="switch__track"></span>
+                <span class="switch__text">One position only</span>
+            </label>
+            <label class="switch">
+                <input type="checkbox" id="sym-armed">
+                <span class="switch__track"></span>
+                <span class="switch__text">Pair auto-trade</span>
+            </label>
+            <button class="btn btn--amber" id="btn-save-symbol" type="button">Save pair</button>
+            <button class="btn btn--ghost" id="btn-clear-symbol" type="button">Clear</button>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+            <button class="btn btn--ghost" id="btn-fetch-pairs" type="button">
+                Fetch PHP pairs
+            </button>
+            <button class="btn btn--amber" id="btn-save-all-pairs" type="button">
+                Save all pairs
+            </button>
+            <span class="hint" id="available-pairs-note">Loading available PHP pairs…</span>
+        </div>
+        <details style="margin-bottom:10px">
+            <summary id="available-pairs-summary">Show fetched pairs (0)</summary>
+            <p class="hint" id="available-pairs-list"></p>
+        </details>
+        <p class="hint">
+            Checked means pair auto-trade ON. A pair can trade only when pair auto-trade is ON, global auto-trade is ON,
+            and the order mode is LIVE. “Edit” loads a row into this form. Bulk-saved pairs
+            stay OFF until enabled.
+        </p>
+    </section>
+
+    <!-- ------------------------------------------------------------ ledger -->
+    <section class="card card--wide" aria-labelledby="ledger-title">
+        <div class="card__head">
+            <h2 class="card__title" id="ledger-title">Order ledger</h2>
+            <span class="card__note" id="orders-note">—</span>
+        </div>
+        <div class="scroll scroll--tall">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; time</th><th>Pair</th><th>Side</th><th>Status</th><th>Src</th>
+                        <th class="num">Trade PHP</th><th class="num">Trade qty</th>
+                        <th>Wallet debited</th><th>Wallet credited</th>
+                        <th class="num">Est. net P/L</th><th>Note</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-body"></tbody>
+            </table>
+        </div>
+        <p class="hint" style="margin-top:8px">
+            <span class="mono">LOCAL</span> = paper · <span class="mono">LIVE</span> = accepted by
+            Exchange · <span class="mono">REJECTED</span> = refused (message in Note) ·
+            <span class="mono">SKIPPED</span> = the broker declined to send it.
+        </p>
+        <p class="hint">
+            Wallet debit/credit uses actual LIVE fill commissions when returned by the exchange;
+            LOCAL shows simulated movement. “—” means the exact flow is unavailable.
+        </p>
+    </section>
+
+    <!-- ----------------------------------------------------------- signals -->
+    <section class="card card--half" aria-labelledby="signals-title">
+        <div class="card__head">
+            <h2 class="card__title" id="signals-title">Verdict log</h2>
+            <span class="card__note">one row per pair per closed bar</span>
+        </div>
+        <div class="scroll scroll--tall">
+            <table>
+                <thead><tr><th>Time</th><th>Pair</th><th>Action</th><th class="num">Conf</th><th>Reason</th></tr></thead>
+                <tbody id="signals-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- --------------------------------------------------------------- lab -->
+    <section class="card card--full" aria-labelledby="lab-title">
+        <div class="card__head">
+            <h2 class="card__title" id="lab-title">Engine lab</h2>
+            <span class="card__note">is it still profitable, and can it be tuned?</span>
+        </div>
+
+        <div class="lab">
+            <!-- ---------------------------------------------- backtest -->
+            <div class="lab__pane">
+                <span class="label">Mini backtest</span>
+                <div class="row">
+                    <div class="field" style="flex:1 1 120px">
+                        <label for="bt-bars">Candles</label>
+                        <select id="bt-bars">
+                            <option value="500">500 — fastest</option>
+                            <option value="1000">1000</option>
+                            <option value="2000" selected>2000</option>
+                            <option value="4000">4000 — slowest</option>
+                        </select>
+                    </div>
+                    <div class="field" style="flex:1 1 110px">
+                        <label for="bt-maxhold">Max hold (bars)</label>
+                        <input type="number" id="bt-maxhold" min="0" step="1" value="0"
+                               title="0 = hold until the engine says sell">
+                    </div>
+                    <button class="btn btn--amber" id="btn-backtest" type="button">Run</button>
+                </div>
+                <div id="bt-result">
+                    <p class="mini-note">
+                        Replays the selected engine over recent candles, charges fees
+                        and slippage, and compares the result with simply holding the
+                        pair. More candles means more trades and a more trustworthy
+                        answer — and a slower run.
+                    </p>
+                </div>
+            </div>
+
+            <!-- -------------------------------------------------- tune -->
+            <div class="lab__pane">
+                <span class="label">Tune parameters</span>
+                <div class="row">
+                    <div class="field" style="flex:1 1 110px">
+                        <label for="tune-iterations">Candidates</label>
+                        <input type="number" id="tune-iterations" min="2" max="20" value="6">
+                    </div>
+                    <div class="field" style="flex:1 1 110px">
+                        <label for="tune-min-trades">Min trades</label>
+                        <input type="number" id="tune-min-trades" min="0" max="50" value="3">
+                    </div>
+                    <button class="btn btn--amber" id="btn-tune" type="button">Tune</button>
+                </div>
+                <div id="tune-result">
+                    <p class="mini-note">
+                        Searches the engine's tunable knobs for settings that beat what
+                        you run now. Nothing is applied until you press Apply. The
+                        browser run is deliberately short — for a real search use the
+                        command line:
+                    </p>
+                    <p class="mini-note mono">
+                        manage.py run_trader --tune --bars 4000 --tune-seconds 300
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+            <button class="btn btn--ghost" id="btn-reset-params" type="button">
+                Reset engine to defaults
+            </button>
+            <span class="mini-note" id="lab-status"></span>
+        </div>
+    </section>
+
+    <!-- --------------------------------------------------------------- log -->
+    <section class="card card--full" aria-labelledby="log-title">
+        <div class="card__head">
+            <h2 class="card__title" id="log-title">Trader log</h2>
+            <span class="row">
+                <button class="btn btn--tiny" id="btn-refresh" type="button">Refresh</button>
+            </span>
+        </div>
+        <pre class="log" id="log-box" aria-live="polite"></pre>
+        <p class="hint" id="log-path" style="margin-top:6px"></p>
+
+        <div style="margin-top:12px">
+            <span class="label">Optional external tick (cron / systemd timer)</span>
+            <div class="row" style="margin-top:4px; align-items:stretch">
+                <div class="tick-url" id="tick-url" style="flex:1"></div>
+                <button class="btn btn--tiny" id="btn-copy-tick" type="button">Copy</button>
+            </div>
+            <p class="hint" style="margin-top:6px">
+                Use that URL every minute or two only if no background trader process is running.
+                A persistent <span class="mono">manage.py run_trader</span> service does not need
+                this endpoint. Disabled unless <span class="mono">TRADING_TICK_TOKEN</span> is set.
+            </p>
+        </div>
+    </section>
+</main>
+
+<dialog id="modal">
+    <div class="modal__head" id="modal-title">Confirm</div>
+    <div class="modal__body" id="modal-body"></div>
+    <div class="modal__foot">
+        <button class="btn btn--ghost" id="modal-cancel" type="button">Cancel</button>
+        <button class="btn btn--amber" id="modal-confirm" type="button">Confirm</button>
+    </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="./config.js?v=20261225b"></script>
+<script src="./trading.js?v=20261225b"></script>
+</body>
+</html>
